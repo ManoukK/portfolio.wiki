@@ -39,3 +39,14 @@ app.get('/about', function(req, res){
     res.render('about')
 })
 ```
+
+### Het gebruik maken van partials 
+- Maak in views (als je dit nog niet hebt gedaan) een map aan. Ik noem deze zelf graag partials. Hier komen alle html onderdelen die je voor elke pagina kan gebruiken. Denk bijvoorbeeld aan een head en footer. 
+
+- Maak in de map een head.ejs bestand aan en zet daar de html in die je gebruikt voor de head van je html. Ik eindig deze code met een openings tag van de body en ik zorg ervoor dat de body in de footer weer sluit. 
+
+- Op de html pagina's die direct in je views mapje staan kan je nu de head linken met dit stukje code:
+```js
+<%- include ('partials/head.ejs') %>
+```
+Dit zet je bovenaan in het bestand alsof daar de head zou staan. Als je nu wat in je head wilt aanpassen hoef je dat dan ook maar 1 keer te doen. Dit kan je ook hetzelfde doen met de footer. 
