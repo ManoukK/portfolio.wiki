@@ -50,3 +50,18 @@ app.get('/about', function(req, res){
 <%- include ('partials/head.ejs') %>
 ```
 Dit zet je bovenaan in het bestand alsof daar de head zou staan. Als je nu wat in je head wilt aanpassen hoef je dat dan ook maar 1 keer te doen. Dit kan je ook hetzelfde doen met de footer. 
+
+### "tijdelijke css en javascript links gebruiken
+uiteindelijk wil je dat je css en js files in de static map komen te staan samen met een paar andere files zoals manifest en je server-worker. Voorlopig is dat nog niet nodig, het kan wel maar persoonlijk vind ik het fijn om eerst alle css te schrijven voordat ik het ga comprimeren. 
+
+- Maak een map aan genaamd public. Maak in deze map je css en js files aan. Voor nu gebruik ik alleen css maar je kan deze stappen ook volgen met js files. 
+- Ga naar je server.js en verander hier de route van de app.use. Eerst zag dit er zo uit:
+```js
+app.use(express.static('static'));
+```
+verander static naar public (de naam public hangt af van hoe jij de naam van je folder hebt genoemd waar jouw css en js in staat)
+```js
+app.use(express.static('public'));
+```
+- nu kan je in de head de css linken zoals je gewent bent. Het enige wat anders is, is dat je geen gebruik hoeft te maken van ../ omdat de server nu als start punt de public map heeft. 
+
