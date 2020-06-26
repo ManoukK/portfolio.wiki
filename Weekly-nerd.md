@@ -12,6 +12,7 @@ weekly nerd - nodejs project
 deze tekst kopiëren in dit bestand https://github.com/ManoukK/progressive-web-apps-1920/wiki/Het-opzetten-van-een-Nodejs-environment
 
 ### Basis opzet van een node framework
+
 #### Stap 1
 1. Maak in je hoofdmap van het project een gitignore file aan. Dit zorgt ervoor dat de files die je daar in zet niet op github komen te staan. Dit zijn de files die ik erin heb staan:
 ``` 
