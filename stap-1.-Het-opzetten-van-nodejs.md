@@ -1,6 +1,4 @@
 wat wil ik erin vertellen
-- opzet node environment
-- basis opzet html ect (ejs)
 - offline pagina
 - css files comprimeren
 - dotenv key
