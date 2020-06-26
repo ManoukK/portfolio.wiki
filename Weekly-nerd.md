@@ -12,6 +12,7 @@ weekly nerd - nodejs project
 deze tekst kopiëren in dit bestand https://github.com/ManoukK/progressive-web-apps-1920/wiki/Het-opzetten-van-een-Nodejs-environment
 
 ### Basis opzet van een node framework
+#### Stap 1
 1. Maak in je hoofdmap van het project een gitignore file aan. Dit zorgt ervoor dat de files die je daar in zet niet op github komen te staan. Dit zijn de files die ik erin heb staan:
 ``` 
 node_modules
@@ -24,16 +25,20 @@ package-lock.json
 ```
 Upload dit gelijk naar github zodat het daar ook al in je repo staat. 
 
+#### Stap 2
 2. Installeer nu het node framework ejs. Dankzij dit framework kan je heel makkelijk javascript waardes in html zetten. Dat doe je door in de terminal, in je project map dit erin te typen:
 ```
 $ npm i ejs
 ```
 In je package.json kan je checken of het goed geïnstalleerd is. Als dat zo is komt het in je dependencies te staan.
 
+#### Stap 3
 3. Dankzij ejs kan je ook gebruik maken van partials. Stukken html code die op elke pagina hetzelfde is of moet zijn. Zoals een head, header en footer. Om dit gestructureerd te houden maak je een map “views” aan. Hierin komen al je grote pagina’s erin te staan zoals een hoofdpagina en detail pagina. Maak in de views map een nieuwe map aan. Die kan je “partials” noemen. Hierin komen al jouw partials in te staan. 
 
+#### Stap 4
 4. Maak nu een folder aan waar je alle client side files in kwijt kan. Later stuur ik alle bestanden daarin door naar de static folder, die files kan je gelijk comprimeren voor meer snelheid. Voor nu zet ik alle client side files die ik nodig heb in het mapje public. 
 
+#### Stap 5
 5. Nu kan je in de server.js dit stukje code zetten. Zo geef je aan welk framework jij gebruikt en dat de “basis” folder is van het project. 
 ```js
 app.set('view engine', 'ejs');
