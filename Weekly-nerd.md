@@ -200,7 +200,7 @@ Nu kan je in je head de juiste styles linken. Omdat ik al eerder, in de build sc
 ```html
 <link rel="stylesheet" href="/index.css">
 ```
-Als je nu weer kijkt naar je project zie je nu je styling weer! Dit proces werkt hetzelfde met javascript alleen dan in een andere build.js en met andere linkjes. Herhaal deze stappen als je dit ook voor javascript wilt doen maar let dan wel op de (file)namen. 
+Als je nu weer kijkt naar je project zie je nu je styling weer!
 
 #### Afbeeldingen comprimeren 
 #### Stap 1
