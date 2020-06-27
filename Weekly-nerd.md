@@ -200,7 +200,13 @@ Nu kan je in je head de juiste styles linken. Omdat ik al eerder, in de build sc
 ```html
 <link rel="stylesheet" href="/index.css">
 ```
-Als je nu weer kijkt naar je project zie je nu je styling weer!
+Als je nu weer kijkt naar je project zie je nu je styling weer! Dit kan je nu ook doen met javascript bestanden. Let dan wel op dat je in je build-js.js GEEN gebruik maakt van deze twee pipe chains (dit werkt alleen voor css): 
+```js
+  .pipe(cleanCSS())
+  .pipe(autoprefixer({
+    cascade: false
+  }))
+```
 
 #### Afbeeldingen comprimeren 
 #### Stap 1
