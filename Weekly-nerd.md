@@ -9,10 +9,51 @@ weekly nerd - nodejs project
 - dotenv key
 
 ### node environment opzetten 
-deze tekst kopiëren in dit bestand https://github.com/ManoukK/progressive-web-apps-1920/wiki/Het-opzetten-van-een-Nodejs-environment
+#### Stap 1
+Maak een javascript bestand aan (server.js) en zet daarin dit stukje code: 
+```js
+const express = require('express')
+const app = express()
+const port = 3000
+
+app.get('/', (req, res) => res.send('Hello World!'))
+
+app.listen(port, () => console.log(`Example app listening on port ${port}!`))
+```
+
+#### Stap 2
+Maak een package.json aan door in je terminal, in de juiste map 
+```
+npm init 
+```
+te typen. Dan krijg je in de terminal een "formulier" gewoon op enter blijven drukken want dit word automatisch ingevuld. 
+
+#### Stap 3
+Installeer express.js door dit in de terminal te typen in de juiste map.
+```
+npm install express --save
+```
+
+#### Stap 4
+Installeer nodemon. Dit zorgt ervoor dat je niet steeds je server hoeft op te starten bij elke verandering die je doet. Dit kan je met deze command doen in je terminal, in de juiste map. 
+```
+npm install nodemon --save -dev
+```
+
+#### Stap 5
+In de package.json file staat nu in scrips "node" dit moet je handmatig naar nodemon veranderen. 
+
+#### stap 6
+Je kan de server nu opstarten door in je terminal te typen 
+```
+nodemon server.js
+```
+Je krijgt dan een nummer en dan kan je naar localhost:..(het nummer)..
+Je kan er weer uit als je in de terminal ctrl+c doet.
+
+> note: je kan in je package.json checken of het downloaden gelukt is. Als het goed is moet het onder dependencies komen te staan
 
 ### Basis opzet van een node framework
-
 #### Stap 1
 Maak in je hoofdmap van het project een gitignore file aan. Dit zorgt ervoor dat de files die je daar in zet niet op github komen te staan. Dit zijn de files die ik erin heb staan:
 ``` 
