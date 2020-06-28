@@ -4,7 +4,7 @@ weekly nerd - nodejs project
 * [Basis opzet van een node framework](#Basis-opzet-van-een-node-framework)
 * [Navigeren naar een andere pagina](#Navigeren-naar-een-andere-pagina)
 * [Gebruik maken van partials ](#Gebruik-maken-van-partials)
-* [Files comprimeren](#(Files-comprimeren)
+* [Files comprimeren](#Files-comprimeren)
 * [Afbeeldingen comprimeren](#Afbeeldingen-comprimeren)
 * [Offline pagina weergeven](#Offline-pagina-weergeven)
 
