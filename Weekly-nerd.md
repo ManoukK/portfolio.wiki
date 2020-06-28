@@ -4,7 +4,7 @@ weekly nerd - nodejs project
 * [Basis opzet van een node framework](#Basis-opzet-van-een-node-framework)
 * [Navigeren naar een andere pagina](#Navigeren-naar-een-andere-pagina)
 * [Gebruik maken van partials ](#Gebruik-maken-van-partials)
-* [(CSS) files comprimeren](#(CSS)-files-comprimeren)
+* [Files comprimeren](#(Files-comprimeren)
 * [Afbeeldingen comprimeren](#Afbeeldingen-comprimeren)
 * [Offline pagina weergeven](#Offline-pagina-weergeven)
 
@@ -135,7 +135,7 @@ Op de html pagina's die direct in je views mapje staan kan je nu de head linken 
 let op dat het min-teken achter <% ook een ander teken kan zijn. In de documentatie van ejs leggen ze hier goed uit welke tekens je kan gebruiken voor verschillende outputs. https://ejs.co/#docs
 Deze include regel zet je bovenaan in je bestanden waar je deze wilt gebruiken. Zodra je iets wilt veranderen in je head (of andere partial) hoef je het alleen in de head.ejs aan te passen en wordt deze aanpassing doorgevoerd naar elk bestand waarin jij de head hebt gelinkt. Dit scheelt veel tijd, vooral als je met veel pagina’s werkt. 
 
-### (CSS) files comprimeren
+### Files comprimeren
 #### Stap 1
 Om files te comprimeren heb je een aantal gulp installaties nodig. Voor nu heb je alleen deze nodig. Installeer ze in de terminal in het goede project
 ```
