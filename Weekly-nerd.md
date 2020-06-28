@@ -1,12 +1,12 @@
 weekly nerd - nodejs project
 ## Inhoudsopgave
-- Opzet node environment
-- Basis opzet van een nodejs framework
-- Navigeren naar een andere pagina
-- Gebruik maken van partials 
-- css files comprimeren
-- offline pagina
-- dotenv key
+* [Opzet node environment](#Opzet-node-environment)
+* [Basis opzet van een node framework](#Basis-opzet-van-een-node-framework)
+* [Navigeren naar een andere pagina](#Navigeren-naar-een-andere-pagina)
+* [Gebruik maken van partials ](#Gebruik-maken-van-partials)
+* [(CSS) files comprimeren](#(CSS)-files-comprimeren)
+* [Afbeeldingen comprimeren](#Afbeeldingen-comprimeren)
+* [Offline pagina weergeven](#Offline-pagina-weergeven)
 
 ### node environment opzetten 
 #### Stap 1
