@@ -249,7 +249,7 @@ Als je nu weer kijkt naar je project zie je nu je styling weer! Dit kan je nu oo
   }))
 ```
 
-#### Afbeeldingen comprimeren 
+### Afbeeldingen comprimeren 
 #### Stap 1
 Als je plaatjes gebruikt is het handig om deze ook mee te sturen naar de static map. Dit werkt bijna precies hetzelfde als hierboven alleen net even wat anders. Bij plaatjes heb je geen concat of autoprefixer nodig. Je wilt alleen dat deze naar de staticmap worden gestuurd. De hele code hiervan ziet er zo uit: 
 ```js
