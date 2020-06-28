@@ -234,3 +234,221 @@ En onder watch:css voeg je deze regel toe:
 "watch:images": "chokidar 'public/img/*' --command 'npm run build:images'",
 ```
 Start je server weer opnieuw op en als het goed is zie je nu ook je plaatjes er tussen staan! Mocht het nog niet werken check even of alle mapjes de goede namen hebben gekregen met de juiste routing. 
+
+### Offline pagina weergeven
+#### Stap 1
+Als je een offline pagina wilt hebben dan moet je gebruik maken van de service-worker en rev-manifest. De rev-manifest zorgt ervoor dat de files, die je die in de cache van de client wilt opslaan, een uniek nummer krijgen. Elke keer als jij iets aanpast in die file, wordt er een nieuw nummer gegenereerd en kan de service-worker zien dat hij die file moet updaten. 
+
+Eerst heb je een offline pagina nodig die je straks kan laten zien. Maak in views een nieuwe ejs file en maak dit je offline pagina. Je kan je offline pagina bekijken door dit in je server.js te zetten:
+```js
+app.get('/offline', function(req, res){
+   res.render('offline')
+})
+```
+Als je nu naar je localhost gaat en je typt achter de url /offline kom je als het goed is op je offline pagina. 
+
+#### Stap 2
+Nu maak je een service-worker.js file aan. Ik heb die los in de public map gezet. Niet in mijn js mapje omdat dat de javascript is voor mijn website en deze twee dingen wil ik gescheiden houden. De service worker is een best complex verhaal dus ik probeer hieronder in stappen uit te leggen hoe het bestand eruit ziet. 
+
+Je begint bij het vaststellen van je cache naam. v3 werkte voor mij en daarom heb ik hiervoor gekozen. Vervolgens geef je ook aan welke bestanden je in de cache wilt opslaan. Dit kan vanalles zijn maar probeer niet te veel in de cache te proppen. Hou het licht en minimaal. 
+```js
+cacheName = 'v3'
+urlsToCache = [
+   '/css/index.css',
+   '/offline',
+   '/images/papertexture2.png'
+];
+```
+
+In dit gedeelte worden alle bestanden die in urlsToCache staan opgeslagen in de cache bij de gebruiker. Om te voorkomen dat de service worker blijft hangen op “waiting”, vertellen we op het laatst dat de service worker dit mag skippen. Dit is gewoon veilig en levert geen problemen op. 
+```js
+self.addEventListener('install', function(event) {
+ console.log('activating!!!');
+   event.waitUntil(
+     caches.open(cacheName).then(function(cache) {
+       return cache.addAll(urlsToCache);
+     })
+     .then(function(){
+         self.skipWaiting();
+     })
+   );
+ });
+```
+
+Om ervoor te zorgen dat oude files die niet meer nodig zijn in de cache blijven zitten verwijderen we deze files in de code hieronder. De files worden gefilterd met de files in urlsToCache en alles wat geen “match” heeft word verwijdert uit de cache. Dit is waarom een uniek nummer achter je css of js bestanden zo belangrijk is. Als deze bestanden dezelfde namen behouden weet de service worker niet dat er een nieuwe file. Omdat de service worker dat niet weet behoudt hij de oude files in de cache en word niks geupdate. Door een uniek nummer kan je dit probleem snel en makkelijk tackelen. 
+```js
+self.addEventListener('activate', function (event) {
+   console.log('activating!');
+   event.waitUntil(
+   caches.open(cacheName).then(cache => {
+     return cache.keys().then(requests => {
+         return Promise.all(
+           requests.filter(request => {
+             return !urlsToCache.includes(getPathName(request.url));
+           }).map(cacheName => {
+             return cache.delete(cacheName)
+           })
+         )
+       }
+     ).then(() => self.clients.claim())
+   })
+ )
+});
+```
+
+Naast dat alles in de cache wordt opgeslagen moet je ook nog aangeven wanneer je de offline pagina wilt tonen. Dat doe je met de code hieronder. Eerst check je of de pagina die de gebruiker wilt bezoeken geladen kan worden. Als dat niet zo is dan is de fallback je /offline pagina (of hoe je ook jouw offline pagina hebt genoemd). 
+```js
+self.addEventListener('fetch', function(event){
+       event.respondWith(
+           caches
+               .match(event.request)
+               .then(function(response) {
+                   if (response) {
+                       return response;
+                   }
+                   return fetch(event.request);
+                   })
+               .catch(function() {
+                   return caches.match('/offline');
+               })
+       );
+});
+```
+
+Met dit stukje code op het laatst zorg je ervoor dat de gebruiker de juiste pagina voor zich krijgt als hij door jou website klikt. 
+```js
+/**
+* Get a pathname from a full URL by stripping off domain
+*
+* @param {Object} requestUrl        The request object, e.g. https://www.mydomain.com/index.css
+* @returns {String}                Relative url to the domain, e.g. index.css
+*/
+function getPathName(requestUrl) {
+ const url = new URL(requestUrl);
+ return url.pathname;
+}
+```
+
+Dit is de hele service worker. Best veel toch? Nu je dit hebt opgezet kunnen we door naar de volgende stap. 
+#### Stap 3
+Ook de service worker wil je naar je staticmap sturen en dus moeten we ook hier een build voor schrijven in de map scripts. Dit stukje code is bijna precies hetzelfde als wat we hebben gedaan voor de css. Alleen hebben we dit keer geen prefixer en cleaner nodig want die werkt alleen maar op css files. De code hiervoor ziet er zo uit:
+
+```js
+const gulp = require('gulp')
+const concat = require('gulp-concat');
+ 
+return gulp.src([
+   './public/service-worker.js'
+ ])
+   .pipe(concat('service-worker.js'))
+   .pipe(gulp.dest('./static/'))
+
+```
+
+#### Stap 4
+Om deze file daadwerkelijk naar de staticmap te sturen moeten we in onze package.json hier een builder en een watcher voor schrijven. Alle builders en watchers hou ik onder elkaar en bij elkaar. Bij mij gaat dan ook de build:serviceworker onder build:js en hetzelfde geldt voor de watchers.
+```
+ "build:serviceworker": "node scripts/build-service-worker.js",
+ "watch:serviceworker": "chokidar 'public/service-worker.js' --command 'npm run build:serviceworker'",
+```
+
+#### Stap 5
+Om nu verder te kunnen moet je weer een aantal packages van gulp installeren. In de loop van dit stappenplan ga ik uitleggen wat deze packages doen. 
+```
+npm install --save-dev gulp-filter
+npm install --save-dev gulp-rev
+npm install gulp-rev-css-url
+npm install --save-dev gulp-rev-replace
+```
+
+#### Stap 6
+Als alles is geïnstalleerd kunnen we onze revision-hash.js file aanmaken. Maak deze file aan in je scripts map. In deze file zorgen we ervoor dat css en javascript bestanden een uniek nummer mee krijgen. Dankzij de gulp-filter kunnen we onze service-worker eruit filteren. Deze willen we niet meenemen. Gulp-rev zorgt ervoor dat de css en js bestanden een uniek nummer achter hun naam krijgen. En Gulp-rev-css-url zorgt ervoor dat als jij een van die bestanden aanpast (code verwijderen of toevoegen) dat het unieke nummer, wat het bestand eerst had, wordt vervangen met een ander uniek nummer. 
+
+```js
+const gulp = require('gulp');
+const filter = require('gulp-filter');
+const rev = require('gulp-rev');
+const override = require('gulp-rev-css-url');
+ 
+gulp.src([
+   './static/**/*.{css,js}',
+])
+   .pipe(filter(file => !file.path.endsWith('/service-worker.js')))
+   .pipe(rev())
+   .pipe(override())
+   .pipe(gulp.dest('./static/'))
+   .pipe(rev.manifest('rev-manifest.json'))
+   .pipe(gulp.dest('./static/'));
+```
+De rev-manifest wordt in je static automatisch toegevoegd en bijgewerkt. Bij mij ziet het er nu zo uit. Ik maak alleen gebruik van css en hier zie je ook wat voor een lang nummer mijn css file erbij krijgt. Later ga je verwijzen naar deze css en daarom staat “css/index.css” ervoor. Dit is een handige doorverwijzing naar een css file wat je anders elke keer in je heads handmatig moet doen. 
+
+Rev-manifest: 
+```
+{
+ "css/index.css": "css/index-cc9f7e97cb.css"
+}
+```
+
+#### Stap 7 
+Nu je de unieke nummers achter je files hebt gemaakt wil je er ook nog voor zorgen dat elke keer als deze nummers veranderen het ook echt wordt aangepast in je rev-manifest. Dat doen je met deze file hieronder en daar is dus ook gelijk de Gulp-rev-replace goed voor. De file hiervoor heb ik revision-replace genoemd en ook deze staat staat in de map scripts. 
+```js
+const gulp = require('gulp');
+const revReplace = require('gulp-rev-replace');
+ 
+gulp.src([
+ './static/service-worker.js',
+])
+ .pipe(revReplace({
+   manifest: gulp.src('./static/rev-manifest.json')
+ }))
+ .pipe(gulp.dest('./static'));
+```
+
+#### Stap 8 
+Voor de volgende paar stappen hebben we de server.js nodig. Eerst moeten we de rev-manifest, waar we net mee bezig waren, linken in de server.js. Dat doe je met een require zoals je hier beneden kan zien. Deze regel zet ik bovenaan in mijn code zodat alle globale const’s in het bestand bij elkaar blijven. 
+
+```js
+const revManifest = require('./static/rev-manifest');
+```
+
+#### Stap 9
+Nu je bestanden in de cache kan opslaan wil je ook controle hebben over hoelang je deze daar bij de client kan bewaren. In de les werd aangeraden om dit op maximaal een jaar te zetten. Je hebt heel veel keuze over hoe lang je dit wilt bewaren en daarvoor zou ik zeker nog de documentatie hierover lezen als je het anders wilt dan dit voorbeeld. Ik heb het op maximaal een jaar gezet. Deze code zet ik nog voor alle andere regels code, onder mijn verzameling van const’s.
+
+```js
+app.use(/.*-[0-9a-f]{10}\..*/, function(req, res, next){
+   res.header('Cache-Control', 'max-age=365000000');
+   next();
+})
+```
+
+#### Stap 10
+Nu is het nog belangrijk om een app.get te maken voor je offline pagina. Als het goed is had je dit al gedaan zodat je de offline pagina kon zien terwijl je deze mooi maakte. Als je dat nog niet hebt is het (bijna) hetzelfde zoals de rest en als je het al wel hebt moet je nog 1 klein zin toevoegen. Dat is {revManifest}. Je wilt nu het css file in je rev-manifest.json meesturen naar je html. Dus die informatie moet je meegeven zodra iemand op die pagina komt. 
+
+```js
+app.get('/offline', function(req, res){
+   res.render('offline', { revManifest })
+});
+```
+LET OP! Zorg dat je {revManifest} ook meestuurt naar de rest van je html pagina’s, ook je hoofdpagina. Dit werkt hetzelfde als wat je nu hebt gedaan bij je offline pagina.
+
+#### Stap 11
+Nu je de rev-manifest hebt meegestuurd moet je in de head van je website nog de goede css link erin zetten. Als het goed is heb je al je css erin gelinkt. Nu wil je alleen gebruik maken van de css met het unieke nummer. Dit kan je in je head linken via de kracht van ejs. Met ejs kan je namelijk javascript “in” je html zetten en zo krijg je het voor elkaar om in je revManifest te linken naar het juiste css bestand. 
+
+```html
+   <link rel="stylesheet" href="/<%= revManifest['css/index.css'] %>">
+```
+
+#### Stap 12 
+Als laatste moet je nog in je html een script plaatsen die ervoor zorgt dat de service-worker gezien wordt door de browser. Je registreert het als het ware.
+```js
+   <script>
+       if ('serviceWorker' in navigator){
+           window.addEventListener('load', function() {
+               navigator.serviceWorker.register('/service-worker.js')
+                   .then(function(registration){
+                       return registration.update();
+                   })
+           });
+       }
+   </script>
+``` 
